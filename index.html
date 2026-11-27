@@ -162,16 +162,24 @@
 
         // Lida com a resposta comum das rotas de auth
         async function processLoginResponse(response) {
-            if (response.ok) {
-                const data = await response.json();
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (err) {
+                console.error('Resposta do servidor não pôde ser convertida para JSON:', err);
+            }
+
+            if (response.ok && data) {
                 // Salvar Token, e-mail e IP do servidor específicos do usuário no Storage da Sessão
                 sessionStorage.setItem('tandera_token', data.token);
                 sessionStorage.setItem('tandera_serverIp', data.user.serverIp);
                 sessionStorage.setItem('tandera_email', data.user.email);
                 window.location.href = 'dashboard.html';
             } else {
-                const error = await response.json();
-                alert(error.message || 'Falha na autenticação.');
+                const errorMsg = (data && data.message)
+                    ? data.message
+                    : `Erro no servidor (Status HTTP ${response.status}).`;
+                alert(errorMsg);
             }
         }
 

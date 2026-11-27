@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 
@@ -62,6 +63,9 @@ exports.googleLogin = async (req, res) => {
 
     } catch (error) {
         console.error('Erro Auth Google:', error);
+        if (mongoose.connection.readyState !== 1) {
+            return res.status(503).json({ message: 'Banco de dados MongoDB indisponível ou pausado. Verifique o status no MongoDB Atlas.' });
+        }
         res.status(401).json({ message: 'Falha ao validar credencial do Google.' });
     }
 };
@@ -100,6 +104,9 @@ exports.defaultLogin = async (req, res) => {
 
     } catch (error) {
         console.error('Erro Auth Tradicional:', error);
+        if (mongoose.connection.readyState !== 1) {
+            return res.status(503).json({ message: 'Banco de dados MongoDB indisponível ou pausado. Verifique o status no MongoDB Atlas.' });
+        }
         res.status(500).json({ message: 'Erro interno no servidor.' });
     }
 };
@@ -140,6 +147,9 @@ exports.getServers = async (req, res) => {
         res.json(uniqueServers);
     } catch (error) {
         console.error('Erro ao listar servidores:', error);
+        if (mongoose.connection.readyState !== 1) {
+            return res.status(503).json({ message: 'Banco de dados MongoDB indisponível ou pausado. Verifique o status no MongoDB Atlas.' });
+        }
         res.status(500).json({ message: 'Erro ao carregar lista de servidores.' });
     }
 };
