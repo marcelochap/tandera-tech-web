@@ -17,6 +17,8 @@ backend/.env
 # Artefatos de build
 dist/
 build/
+spec-kit/
+scratch/
 
 # Arquivos de sistema
 .DS_Store
